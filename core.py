@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 import utils
 
-#mark student attendance using face recignition (cnn model in tools/models)
+#mark student attendance using face recignition (CNN model in tools/models)
 @st.cache_resource()
 def loadModel():
     return tf.keras.models.load_model(utils.tools_dir / f"models/face_recognition.keras")   
@@ -98,7 +98,7 @@ def attendancePercent(from_month, to_month, session):
 def monthWiseRegister(stud_idx, session):
     data = {
     "month": utils.full_months,
-    "total": [None]*12,
+    "percent": [None]*12,
     "colour": [None]*12,
     "label": [None]*12
     }
@@ -110,7 +110,7 @@ def monthWiseRegister(stud_idx, session):
         df.loc[idx, "month"] = month[:3]
 
         if register is None:
-            df.loc[idx, ("total", "colour")] = (0, "#dee4e9")
+            df.loc[idx, ("percent", "colour")] = (0, "#dee4e9")
             continue
 
         temp = ""
@@ -118,8 +118,7 @@ def monthWiseRegister(stud_idx, session):
         for column in register.columns[2:]:
             temp += register.loc[stud_idx, column]
         
-        df.loc[idx, "total"] = temp.count("P")
-        percent = round(temp.count("P") / working_days * 100, 0)
+        df.loc[idx, "percent"] = percent = round(temp.count("P") / working_days * 100, 0)
 
         if percent in range(70, 101):
             colour = "#95cf92"
