@@ -25,7 +25,7 @@ if session == utils.getSession().name:
         to_month = utils.selectMonth("To month", "55", utils.full_months[idx:], 0)
 else:
     with col2:
-        from_month = utils.SelectMonth("From month", "6", utils.full_months, 0)
+        from_month = utils.selectMonth("From month", "6", utils.full_months, 0)
     with col3:
         start_idx = utils.full_months.index(from_month)
         end_idx = utils.full_months[start_idx:].index("March")

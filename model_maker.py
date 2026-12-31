@@ -1,6 +1,8 @@
 from tensorflow.keras import layers
 import matplotlib.pyplot as plt
 import tensorflow as tf
+import numpy as np
+import streamlit as st
 import utils
 
 tools_dir = utils.tools_dir
@@ -8,25 +10,24 @@ tools_dir = utils.tools_dir
 class model:
     def load_dataset(self):
         self.train_ds = tf.keras.utils.image_dataset_from_directory(
-          tools_dir / "Dataset" / "Train",
+          tools_dir / "dataset" / "Train",
           labels="inferred",
           label_mode="int",
           image_size=224,
           batch_size=32,
-          ).cache().shuffle(1000).prefetch(buffer_size=tf.data.AUTOTUNE)
+          ).cache().shuffle(1000).prefetch(2)#buffer_size=tf.data.AUTOTUNE)
         
         self.val_ds = tf.keras.utils.image_dataset_from_directory(
-         tools_dir / "Dataset" / "Test",
-         labels="inferred",
+         tools_dir / "dataset" / "Test",
+         labels="inferred", 
          label_mode="int",
          image_size=224,
          batch_size=32,
-        ).cache().prefetch(buffer_size=tf.data.AUTOTUNE)
-        
-    def update_model(self):
-        self.model = tf.keras.models.load_model("/content/model1.keras")
-        
+        ).cache().prefetch(2)#buffer_size=tf.data.AUTOTUNE)        
+
     def make_model(self):
+        metadata, path = utils.getFile(type="meta")
+        outputs = metadata.shape[0]
         base_model = tf.keras.applications.MobileNetV2(
           input_shape=(224, 224, 3),
           include_top=False,
@@ -43,8 +44,7 @@ class model:
             layers.Dense(1028, activation="relu"),
             layers.Dense(1028, activation="relu"),
             layers.Dense(1028, activation="relu"),
-            layers.Dense(1028, activation="relu"),
-            layers.Dense(6, activation="softmax")
+            layers.Dense(outputs, activation="softmax")
         ])
         
         self.model.compile(
@@ -60,16 +60,18 @@ class model:
           restore_best_weights=True,
           verbose=1
         )
-    
+
     def train(self):
         self.history = self.model.fit(
           self.train_ds,
           validation_data=self.val_ds,
           epochs=70,
-          batch_size=32,
+          batch_size=8,
           callbacks=[self.early_stopping],
           verbose=1
         )
+        self.model.save(tools_dir / "models" / "hello_world.keras")
+
     
     def visualise(self, filepath=tools_dir / "model_loss_accuracy.png"):
         figure, axes = plt.subplots(1,2)

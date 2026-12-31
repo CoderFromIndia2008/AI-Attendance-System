@@ -44,58 +44,33 @@ else:
             desc="This page allows admins to easily make new models for new sessions."
         )
 
-        st.markdown("""
-        :red[**Make a new model**]\n
-        :gray[The created model does not inherit any knowlegde from the old model. 
-        The data from the training dataset is used to train this model, all models use the
-        same architecture, hence they behave the same. Despite this, accuracy can vary depending
-        on the quality of the provided dataset.]
-
-        :red[**Update old model**]\n
-        :gray[Updating an old model is useful because when students ascend to a higher class,
-        the model from their previous class can be used. The model already knows the students
-        accurately, so it is better to keep using the model rather than making a new one. 
-        This also eliminates the need to record new videos for the dataset.]
-
-        :gray[Still, for new students, videos can be recorded. Updating the model allows it to gain
-        knowledge of the new students while keeping knowledge of the older ones.]
-        """)
-
-        options = ["Make a new model", "Update old model"]
-        choice = st.selectbox("", options)
-        st.divider()
-
         import model_maker
         model = model_maker.model()
-        format = [("green", "tick"), ("red", "close")]
-
-        db = utils.tools_dir / "Dataset"
+        format = [("green", "check"), ("red", "close")]
         try:
             model.load_dataset()
             idx = 0
-        except:
+        except Exception as e:
+            st.write(e)
             idx = 1
         finally:
-            st.write(utils.pretty("Training dataset", colour=format[idx][0], bold=True, icon=format[idx][1]))
-
+            st.write(utils.pretty("Training dataset is available", colour=format[idx][0], bold=True, icon=format[idx][1]))
         if idx != 0:
             st.stop()
 
-        if choice == options[0]:
+        if st.button("Make & train model"):
             model.make_model()
-        else:
-            model.update_model()
-
-        if st.button("Train model"):
+            st.write(utils.pretty("A new model has been made.", colour="green", bold=True, icon="check"))
+            st.write("")
             with st.spinner("Training model..."):
                 model.train()
-
+            st.write(utils.pretty("Your model has been trained.", colour="green", bold=True, icon="check"))
             model.visualise()
 
             if st.button("Save model"):
                 name = f"{utils.getSession()}"
                 model.save(name)
-                st.write("You model was saved!")
+                st.write(utils.pretty("Your model has been saved in tools/models", colour="green", bold=True, icon="check"))
                 st.markdown("""To ensure that no important model is lost, you are required to 
                          change the saved model to 'face_recogniton.keras' yourself in the 
                          attendanceSystem / tools / models directory.""")

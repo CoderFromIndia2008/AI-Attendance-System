@@ -20,6 +20,8 @@ full_months = ["April", "May", "June", "July", "August", "September", "October",
 months_ordered = full_months[9:] + full_months[:9]
 cur_month_idx = full_months.index(month)
 
+year = '2027'
+
 def getDay(date, month, session):
     year = int(session[-2:]) if month in full_months[9:] else int(session[-2:]) - 1
     day = datetime.date(year, months_ordered.index(month)+1, int(date))
@@ -96,7 +98,7 @@ def display(original, session, return_df=False):
 
     else:
         df = original[exist]
-        df["Roll"] = tuple(metadata["Roll"])    
+        df["Roll"] = tuple(metadata["Roll"])
         df = df.set_index("Roll")
             
     if return_df:
@@ -187,16 +189,30 @@ def password():
 yunet_path = tools_dir / "models/face_detection.onnx"
 detector = cv2.FaceDetectorYN.create(yunet_path, "", (320, 320), 0.5, 0.3, 5000)
 
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
+
+datagen = ImageDataGenerator(
+    rotation_range=40,
+    width_shift_range=0.1,
+    height_shift_range=0.1,
+    shear_range=0.2,
+    zoom_range=0.2,
+    horizontal_flip=True,
+    fill_mode='nearest'
+)
+
 def process(img=None, path=None, rotate=False, save=False):
     if img is None:
         img = cv2.imread(path)
 
     h, w = img.shape[:2]
     detector.setInputSize((w, h))
-    faces = detector.detect(img)[1]
     
+    try:
+        faces = detector.detect(img)[1]
+    except:
+        return None
     if faces is None:
-        st.error("No face found.")
         return None
         
     x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])[:4]
@@ -213,20 +229,30 @@ def process(img=None, path=None, rotate=False, save=False):
     crop = img[top:bottom, left:right]
     
     if crop.size == 0:
-        st.error("Invalid face crop.")
         return None
         
-    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    equal = cv2.equalizeHist(gray)
-    face = cv2.resize(equal, (224, 224), interpolation = cv2.INTER_AREA)
-    
-    if rotate:
+    face = cv2.resize(crop, (224, 224), interpolation = cv2.INTER_AREA)
+    img = face.reshape((1,) + face.shape)
+    i = 0
+    augmented_images = []
+    for batch in datagen.flow(img, batch_size=1):
+        img = batch[0].astype("uint8")
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        equal = cv2.equalizeHist(gray)
+        augmented_images.append(equal)
+        i += 1
+        if i % 4 == 0: 
+            break
+
+    """if rotate:
         h, w = face.shape[:2]
         angle = rn.randint(10, 15) * rn.choice([1, -1])
         rotation_matrix = cv2.getRotationMatrix2D((w/2,h/2), angle, 1)
         face = cv2.warpAffine(face, rotation_matrix, (w, h))
-        
+        """
+    
     if save:
-        cv2.imwrite(path, face)
+        for augmented_image in augmented_images:
+            cv2.imwrite(path, augmented_image)
         
-    return face
+    return augmented_images

@@ -16,11 +16,14 @@ def VideoToDataset(Name, camera_index):
         if not success:
             break
         rotate = rn.choices([True, False], [35, 65])[0]
-        processed_img = utils.ProcessImage(frame, rotate=rotate)
-        split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
-        folder = utils.tools_dir / "dataset" / split / Name
-        folder.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(folder / f"{count}.png", processed_img)
+        processed_imgs = utils.process(frame, rotate=rotate)
+        if processed_imgs is None or processed_imgs==[]:
+            continue
+        for idx, processed_img in enumerate(processed_imgs):
+            split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
+            folder = utils.tools_dir / "dataset" / split / Name
+            folder.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(folder / f"{count}_{idx}.png", processed_img)
     capture.release()
 
 #Display last 5 change log and download complete change log file
@@ -110,7 +113,8 @@ def Upload(Name, num):
     img_path = utils.tools_dir / "etc/collection_target.mp4"
     with open(img_path, "wb") as file:
         file.write(video.getbuffer())
-    VideoToDataset(Name, img_path)
+    with st.spinner("Making dataset..."):
+        VideoToDataset(Name, img_path)
 
 def data_editor(original, key):
     cols = original.columns
@@ -245,7 +249,10 @@ def RegisterStudent():
         with col3: Upload(Name, 3) 
     metadata, path = utils.getFile(type="meta")
     consent = st.button("**Register**", width="stretch", key="register student", disabled=not(Name and Roll), type="primary")
-    if consent and metadata is None:
+    if not consent:
+        return None
+
+    if metadata is None:
         utils.getSession().mkdir(exist_ok=True)
         metadata = pd.DataFrame(columns=["Roll", "Name"])
         metadata.loc[0] = (Roll, Name)
@@ -256,19 +263,18 @@ def RegisterStudent():
         writeLog(change_log)
         return None  
 
-    if consent and Name in tuple(metadata["Name"]):
+    if Name in tuple(metadata["Name"]):
         st.error("Name already registered.")
         return None 
-    elif consent and Roll in tuple(metadata["Roll"]):
+    elif Roll in tuple(metadata["Roll"]):
         st.error("Roll number already exists.")
         return None
     metadata.loc[metadata.shape[0]] = (Roll, Name)
     metadata = metadata.sort_values("Roll")   
-    if consent:
-        metadata.to_csv(path, index=False)            
-        st.success("Registration Successful!")
-        change_log = ["Registered student", f"Name: {Name} | Roll No. {Roll}"]
-        writeLog(change_log)
+    metadata.to_csv(path, index=False)            
+    st.success("Registration Successful!")
+    change_log = ["Registered student", f"Name: {Name} | Roll No. {Roll}"]
+    writeLog(change_log)
     
 #remove a student from the current session's metadata file
 def RemoveStudent():
