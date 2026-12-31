@@ -48,10 +48,18 @@ def getFile(*arg, type):
     return (pd.read_csv(path), path)
 
 def colour(value):
-    if value == "P":
+    if isinstance(value, int):
+        return ""
+    percent = False
+    if value.endswith("%"):
+        percent = True
+        value = int(value.rstrip("%"))
+    if value == "P" or (percent and value > 70):
         return "background-color: #D4EDDA; color: #155724"
-    elif value == "A":
+    elif value == "A" or (percent and value < 60):
         return "background-color: #F8D7DA; color: #721C24"
+    elif percent:
+        return "background-color: #F8EDC5; color: #604A0B"
     return ""
 
 def pagination(df):
@@ -63,7 +71,7 @@ def pagination(df):
 
     start_idx = (page - 1) * rows_per_page
     end_idx = start_idx + rows_per_page
-    slot.dataframe(df.iloc[start_idx:end_idx].style.map(colour), key="display")
+    slot.dataframe(df.iloc[start_idx:end_idx].style.map(colour), height="content", key="display")
     
 def display(original, session, return_df=False):
     if original is None:

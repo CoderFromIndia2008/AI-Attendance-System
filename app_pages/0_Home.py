@@ -35,7 +35,7 @@ utils.subheader("Working", "manufacturing")
 st.markdown("""
 - Images are collected on which classification is done, the collection is through streamlit's file_uploader() and camera_input().
 - Some preprocessing is done before classification to improve accuracy.
-- Before the classification, the images are cropped to only include the faces and not uneccessary background details, this is done using Haar Cascade.
+- Before the classification, the images are cropped to only include the faces and not uneccessary background details, this is done using YuNet.
 - The classification model to recognise the identity of students is a CNN model. It uses adam as the optimizer, sparse_binary_crossentropy for loss and has total ... parameters.
 - Rest of the code, which offers extra features like viewing attendance register, attendance percentage, quickly registering and removing students is done through Pandas' DataFrames.
 """)   
@@ -58,7 +58,7 @@ st.write("""
 - [OpenCV course by FreeCodeCamp](https://youtu.be/oXlwWbU8l2o)
 - [Deep Learning course by Kaggle](https://www.kaggle.com/learn/intro-to-machine-learning)
 - [Streamlit course by RyanAndMattDataScience](https://youtu.be/eAgONwZ_dKM)
-- And many more sources were used.
+- And many more resources were used.
 - The support of our teachers, friends and families was also vital to the success of this project.
 """)
 with st.expander("Easter Egg", type="compact"):

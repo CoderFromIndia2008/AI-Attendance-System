@@ -27,7 +27,8 @@ register, working_days = core.attendancePercent(from_month, to_month, session)
 st.metric("Total working days", working_days)
 
 if sort:
-    st.dataframe(register.sort_values("Total", ascending=False), height="content", hide_index=True)
+    register = register.sort_values("Total", ascending=False)
+    st.dataframe(register.style.map(utils.colour), height="content", key="max attendance")
 else:
     utils.display(register, session)
 

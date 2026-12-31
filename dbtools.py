@@ -219,7 +219,7 @@ def RemoveStudent():
     if option and st.toggle("Sort Roll numbers", value=True):
         metadata.iloc[idx:, 0] -= 1
     st.caption("Your changes will appear in the table below.")
-    utils.pagination(metadata.set_index("Roll"), "df", "1001")
+    utils.pagination(metadata.set_index("Roll"))
     if st.button("**Remove Student**", width="stretch", key="2003", type="primary", disabled=option is None):
         metadata.to_csv(path, index=False)
         st.success("Student removed.")
