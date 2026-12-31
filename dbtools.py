@@ -15,7 +15,7 @@ def VideoToDataset(Name, camera_index):
         if not success:
             break
         rotate = rn.choices([True, False], [35, 65])[0]
-        processed_img = utils.ProcessImage(frame, rotate=rotate)
+        processed_img = utils.process(frame, rotate=rotate)
         split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
         folder = utils.tools_dir / "dataset" / split / Name
         folder.mkdir(parents=True, exist_ok=True)
