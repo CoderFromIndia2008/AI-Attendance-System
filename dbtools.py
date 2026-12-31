@@ -15,14 +15,11 @@ def VideoToDataset(Name, camera_index):
         if not success:
             break
         rotate = rn.choices([True, False], [35, 65])[0]
-        processed_imgs = utils.process(frame, rotate=rotate)
-        if processed_imgs is None or processed_imgs==[]:
-            continue
-        for idx, processed_img in enumerate(processed_imgs):
-            split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
-            folder = utils.tools_dir / "dataset" / split / Name
-            folder.mkdir(parents=True, exist_ok=True)
-            cv2.imwrite(folder / f"{count}_{idx}.png", processed_img)
+        processed_img = utils.ProcessImage(frame, rotate=rotate)
+        split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
+        folder = utils.tools_dir / "dataset" / split / Name
+        folder.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(folder / f"{count}.png", processed_img)
     capture.release()
 
 def changeLog():
