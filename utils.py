@@ -1,7 +1,7 @@
 import streamlit as st
 import pathlib as pt
-import random as rn
 import pandas as pd
+import random as rn
 import datetime
 import pickle
 import cv2
@@ -19,8 +19,6 @@ date = date.lstrip("0")
 full_months = ["April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February", "March"]
 months_ordered = full_months[9:] + full_months[:9]
 cur_month_idx = full_months.index(month)
-
-year = '2027'
 
 def getDay(date, month, session):
     year = int(session[-2:]) if month in full_months[9:] else int(session[-2:]) - 1

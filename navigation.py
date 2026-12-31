@@ -2,7 +2,6 @@ import streamlit as st
 import utils
 
 pages_dir = utils.base_dir / "app_pages"
-
 st.logo(":material/familiar_face_and_zone:", size="large")
 
 pages = [
@@ -11,8 +10,7 @@ st.Page(pages_dir / "1_Mark_Attendance.py", title="Mark Attendance", icon=":mate
 st.Page(pages_dir / "2_View_Register.py", title="View Register", icon=":material/table:"),
 st.Page(pages_dir / "3_Attendance_Percent.py", title="Attendance Percent", icon=":material/percent:"),
 st.Page(pages_dir / "4_Student_Profile.py", title="Student Profile", icon=":material/school:"),
-st.Page(pages_dir / "5_Make_Changes.py", title="Make Changes", icon=":material/manufacturing:"),
-]
+st.Page(pages_dir / "5_Make_Changes.py", title="Make Changes", icon=":material/manufacturing:")]
 
 page = st.navigation(pages, position="top")
 page.run()

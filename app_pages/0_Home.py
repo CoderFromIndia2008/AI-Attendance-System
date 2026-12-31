@@ -3,38 +3,24 @@ import utils
 import core
 import time
 
-utils.title(
-"Home", 
-"home", 
-"Summary of today's attendance and learn about the project."
-)
-utils.subheader(
-"Today's overview", 
-"today", 
-f"Attendance for {utils.date} {utils.month[:3]} {utils.year}",
-divider=False
-)
+utils.title("Home", "home", "Summary of today's attendance and learn about the project.")
+utils.subheader("Today's overview", "today", f"Attendance for {utils.date} {utils.month[:3]} {utils.year}", divider=False)
 
 session = utils.getSession().name
 register = core.viewRegister(utils.date, utils.month, session)
 
 if register is None:
     st.info(f"No attendance available for today.")
-
 else:
     total_strength = register.shape[0]
     present = sum(register[f"{utils.date}, {utils.day}"] == "P")
     absent = sum(register[f"{utils.date}, {utils.day}"] == "A")
     percent = present / total_strength * 100
+
     col1, col2, col3 = st.columns(3, border=True)
-
-    with col1:
-        utils.metric("Present Today", f"{present}/{total_strength}", "green")
-    with col2:
-        utils.metric("Absent Today", f"{absent}/{total_strength}", "red")
-    with col3:
-        utils.metric("Percent %", f"{percent:.1f}%", "gray") 
-
+    with col1: utils.metric("Present Today", f"{present}/{total_strength}", "green")
+    with col2: utils.metric("Absent Today", f"{absent}/{total_strength}", "red")
+    with col3: utils.metric("Percent %", f"{percent:.1f}%", "gray") 
     st.divider()
     utils.subheader("Today's register", "table")
     utils.display(register, session)
@@ -53,8 +39,7 @@ st.markdown("""
 - The classification model to recognise the identity of students is a CNN model. It uses adam as the optimizer, sparse_binary_crossentropy for loss and has total ... parameters.
 - Rest of the code, which offers extra features like viewing attendance register, attendance percentage, quickly registering and removing students is done through Pandas' DataFrames.
 """)   
-utils.subheader ("Team", "diversity_3")
-    
+utils.subheader ("Team", "diversity_3")  
 with st.container(border=True):
     col1, col2 = st.columns(2)
     with col1: utils.designation("Arush", "Data Expert")
@@ -64,8 +49,7 @@ with st.container(border=True):
     with col4: utils.designation("Krishna", "Communication Leader")   
     col5, col6 = st.columns(2)
     with col5: utils.designation("Yusuf", "Main Coder")
-    with col6: utils.designation("Zoheb", "Web Designer")
-        
+    with col6: utils.designation("Zoheb", "Web Designer")    
 utils.subheader("Video", "movie")
 #st.video("/workspaces/Yusuf-Zaheer/our_video.mov")
 utils.subheader("Resources & Acknowledgement", "menu_book")   

@@ -2,17 +2,9 @@ import streamlit as st
 import utils
 import core
 
-utils.title(
-"Attendance Percent", 
-"percent",
-"Review total attendance across a selected month range."
-)
+utils.title("Attendance Percent", "percent", "Review total attendance across a selected month range.")
 col1, col2, col3 = st.columns([1.2, 1, 1])
-session = col1.selectbox(
-"Academic session", 
-utils.sessions, 
-key="session input 2",
-) 
+session = col1.selectbox("Academic session", utils.sessions, key="session input 2") 
 with st.expander(":material/discover_tune: More filters"):
     sort = st.toggle("Sort by highest attendance")
 st.divider()
@@ -35,11 +27,7 @@ register, working_days = core.attendancePercent(from_month, to_month, session)
 st.metric("Total working days", working_days)
 
 if sort:
-    st.dataframe(
-        register.sort_values("Total", ascending=False), 
-        height="content", 
-        hide_index=True
-        )
+    st.dataframe(register.sort_values("Total", ascending=False), height="content", hide_index=True)
 else:
     utils.display(register, session)
 
