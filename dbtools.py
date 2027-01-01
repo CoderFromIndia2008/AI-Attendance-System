@@ -6,20 +6,21 @@ import utils
 import cv2
 
 def VideoToDataset(Name, camera_index):        
-    capture = cv2.VideoCapture(camera_index)
-    count = 0
-    
+    capture = cv2.VideoCapture(camera_index)    
     while True:
         success, frame = capture.read()
-        count += 1
         if not success:
             break
         rotate = rn.choices([True, False], [35, 65])[0]
-        processed_img = utils.process(frame, rotate=rotate)
-        split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
-        folder = utils.tools_dir / "dataset" / split / Name
-        folder.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(folder / f"{count}.png", processed_img)
+        processed_imgs = utils.process(frame, rotate=rotate)
+        if processed_imgs is None or processed_imgs==[]:
+            continue
+        for idx, processed_img in enumerate(processed_imgs):
+            split = rn.choices(['Train', 'Test', 'Evaluate'], [75, 20, 5])[0]
+            folder = utils.tools_dir / "dataset" / split / Name
+            folder.mkdir(parents=True, exist_ok=True)
+            name = str(rn.random()).replace(".", "")
+            cv2.imwrite(folder / f"{name}.png", processed_img)
     capture.release()
 
 def changeLog():
